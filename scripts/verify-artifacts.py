@@ -7,6 +7,32 @@ import tomllib
 from zipfile import ZipFile
 
 
+REQUIRED_INPUT_MIXINS = frozenset({
+    "AbstractSignEditScreenMixin", "CommandSuggestionsMixin", "CreativeModeInventoryScreenMixin",
+    "EditBoxAccessor", "EditBoxMixin", "FontManagerMixin", "GuiScreenMixin", "IMEPreeditOverlayAccessor",
+    "KeyboardHandlerMixin", "MinecraftScreenMixin", "MultiLineEditBoxMixin", "MultilineTextFieldAccessor",
+    "ModernRecipeBookComponentMixin", "RecipeBookComponentMixin", "SearchTreeMixin", "TextInputManagerMixin",
+})
+
+
+def verify_input_config(config: dict, names: list[str]) -> None:
+    clients = config.get("client")
+    if (config.get("required") is not True or not isinstance(clients, list)
+            or len(clients) != len(REQUIRED_INPUT_MIXINS) or set(clients) != REQUIRED_INPUT_MIXINS):
+        raise ValueError("Unexpected required input Mixin set")
+    if config.get("package") != "kr.playcity.hangul.mixin":
+        raise ValueError("Unexpected input Mixin package")
+    if config.get("plugin") != "kr.playcity.hangul.InputCompatibilityPlugin":
+        raise ValueError("Input layout selector is missing")
+    if config.get("injectors", {}).get("defaultRequire") != 1:
+        raise ValueError("Required input hooks must fail on missing targets")
+    expected = {f"kr/playcity/hangul/mixin/{name}.class" for name in REQUIRED_INPUT_MIXINS}
+    expected.add("kr/playcity/hangul/InputCompatibilityPlugin.class")
+    missing = expected - set(names)
+    if missing:
+        raise ValueError(f"Missing input classes: {sorted(missing)}")
+
+
 def verify(path: Path, loader: str) -> tuple[set[str], str]:
     metadata_paths = {
         "fabric": "fabric.mod.json",
@@ -24,7 +50,7 @@ def verify(path: Path, loader: str) -> tuple[set[str], str]:
         assert "assets/hangul/icon.png" in names
         assert not any("verification" in name or name.endswith((".dll", ".jar", ".log")) for name in names)
         config = json.loads(archive.read("hangul.client.mixins.json"))
-        assert config["required"] and len(config["client"]) == 15
+        verify_input_config(config, names)
         assert not config.get("mixins") and not config.get("server"), "Client hooks must remain client-only"
         assert config["compatibilityLevel"] == ("JAVA_21" if loader == "forge" else "JAVA_25")
         optional = json.loads(archive.read("hangul.compat.mixins.json"))
