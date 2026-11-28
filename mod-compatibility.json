@@ -4,7 +4,7 @@
     "mods": [
       {"project": "nfn13YXA", "version": "4o0NSIMj", "sha512": "4691c4a95fc949919bd80bd568e7b8e5fa67e1bd434584d4789e255157bda20e16862e905a26ab6d68f07bafcaa85aef26c7be09b3b9c25aca96affafdf3277d"},
       {"project": "9s6osm5g", "version": "Nv3xnWXd", "sha512": "37b1e402f0df5a383656e21a38ee18cdd15cb4ba3fb62fbeba82ef4b959a4479fc32718ac0d9d154a7d9104c5f7315bfa67dbeced0b8ff240b8039d4848d5df1"},
-      {"project": "lhGA9TYQ", "version": "ohb3PBGZ", "sha512": "df244fce6ffe38209e70d88696e05570e261b43780f76bd19e7a1813ffc29e128b21de6776816f3e76e50ffa0dcd32141fc3a09e5c33066f46e35d9d364dc173"},
+      {"project": "lhGA9TYQ", "version": "h0lxxX0G", "sha512": "e9ad3c506d032d4f02573e687e744152d5b0a0fb2ae28e0ab4f603bd6fe5e07a74685f4d091654080643bad391f2656e332ad173670423c0da7377516ae82eb0"},
       {"project": "P7dR8mSH", "version": "ewUK83HI", "sha512": "2502fa5ade78e9a120b3747bc1a9a2167d6671743bea45bf115d3174c94121aeda87c549446d1a604a9c11fb828de17a551e3514ce42f3e93069dd14bdaee55b"}
     ]
   },
@@ -12,17 +12,17 @@
     "minecraft": "26.3", "loader": "fabric",
     "mods": [
       {"project": "nfn13YXA", "version": "rKsAE6bX", "sha512": "7724d8e8dc50248641686c878b6b60736572c49e0cd8c71640c1c57fe85aed9941cad8ff7806b923903253da3540ff3df9bf619d701f50b904990fa7cdd59ee9"},
-      {"project": "9s6osm5g", "version": "fg2uyxOW", "sha512": "8924e19d41845096724fa10f3717bc51964a0edbbbcad0ff1e6c6187a398b08f356e49579a657c2dc44a7f92e3850771f3ca70bf8c1f654de60425163b91dbb1"},
-      {"project": "lhGA9TYQ", "version": "1pMaB6So", "sha512": "14c61af2088b80b465f06edd3b3005038fa5be1c95a2161ce712c8da408a358038b7cd7ae4acf3198f6d47c693e4fdf65d646dac7e124f7cdd7f32bbc0dcd0ce"},
-      {"project": "P7dR8mSH", "version": "Zns5SSRA", "sha512": "fb686a9fa923248328107a12498229d6951e316257f18b7d0e4cbd6885ba447ed50a44076a8a5ba47cfe2043b329db3587ab000aeab1face26b2587a5d4ba6b5"}
+      {"project": "9s6osm5g", "version": "x10ElkQ0", "sha512": "6c258fd152cc37d54d08e39a28bcf1e0bf663079f5c49dcd38d4065d9ec74b902de0c65f2bcea0525ed35e4a25da76b0f4c5e88255799e3abca3426d838f86d5"},
+      {"project": "lhGA9TYQ", "version": "BqvOgTp1", "sha512": "fb3f351c63ce6dea91b71b596a63a540e72c964522d537af1ca0f12ca09e57d06d418f9d89463cc5042ad0f6ec4ca9db07dae9f1225928ebdb1669d7bb902bdb"},
+      {"project": "P7dR8mSH", "version": "lPHkrIVF", "sha512": "c01532a9a46ae90f83fb57de265e884bbb46106a844e6d9db21d08d1713f360e0a987255d5d965697465fe3910798af6c5dcf64ed3d34e85064ca41b7bff3d20"}
     ]
   },
   "neoforge-26.3": {
     "minecraft": "26.3", "loader": "neoforge",
     "mods": [
       {"project": "nfn13YXA", "version": "uwE0PJmc", "sha512": "5693ec23590ce87910b0f05e0215a2597131fe8e5bb8632fb3992708ae61f1d6709db6f6c3f533d791c50fabc2a60207792b8cc8b6da52e3df1a546ddf574683"},
-      {"project": "9s6osm5g", "version": "GchRXPnb", "sha512": "941dd8aab50d658cfa6da071dacd05802c7097643ad569935d0073b39231a2137f2ade2403b791f70cf5ebf1649d7b6337862568a8b340c88e5d364569f94431"},
-      {"project": "lhGA9TYQ", "version": "dZ7iNvS4", "sha512": "04e6fb056ada0f0148c002527cdac09a651f275c5fa6b6dbcbcd7d4fd62a4eb6f583d7711030e1c82b00339ba808d8070a588a5432f334903d8b430a0da47ae5"}
+      {"project": "9s6osm5g", "version": "KWfYVFYi", "sha512": "4dc4df89d6b31b329bfab58d48a388e4c550ecfd27fe0868c70f6b48d5a1defdfd12b4892ffc2ca13c4e18e296fa5fd807d704095a399f68dd0b861e3f26c0ea"},
+      {"project": "lhGA9TYQ", "version": "qsquQ3dx", "sha512": "9bd2a0ff45cead07e2c39ea307c0132c6b19547cba5022ea3f5fc44af9ebcc63a2264d8ba10d633a2a8e88b22e241e50242695035a60f887e39e8230e30fe97b"}
     ]
   },
   "imblocker-fabric": {"project": "WMDesFsZ", "version": "1EtbGEAW", "release": "7.3.3", "expected_failure": "missing-minecraft-set-screen", "sha512": "e3d9707cf4180a068855887296c784aad0da8d7d6dc4f269d5a15e454128f139c99c5b1ecca4cd7144d58e783c4d25c04126502c9b2f1b21326077217a33efe6"},

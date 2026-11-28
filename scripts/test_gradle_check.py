@@ -3,6 +3,7 @@ import importlib.util
 import io
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -71,6 +72,20 @@ class GradleCheckTest(unittest.TestCase):
                 result = check.wrapper_command([str(root / name), "verify", "-Ptarget=value"], windows=True)
                 self.assertEqual(result, [str(batch.resolve()), "verify", "-Ptarget=value"])
         self.assertEqual(check.wrapper_command(["./gradlew", "verify"], windows=False), ["./gradlew", "verify"])
+
+    def test_legacy_console_encoding_preserves_unicode_and_exit_code(self):
+        for code in (0, 7):
+            with self.subTest(code=code):
+                raw = io.BytesIO()
+                stream = io.TextIOWrapper(raw, encoding="cp949")
+                command = [sys.executable, "-X", "utf8", "-c", "import sys; print('한글 \\ufffd \\U0001f9ca'); sys.exit(" + str(code) + ")"]
+                with contextlib.redirect_stdout(stream):
+                    result = check.execute(command)
+                stream.flush()
+                self.assertEqual(result.returncode, code)
+                self.assertIn("한글 \ufffd \U0001f9ca", result.stdout)
+                self.assertEqual(raw.getvalue().decode("utf-8").replace("\r\n", "\n"), result.stdout)
+                stream.detach()
 
 
 if __name__ == "__main__":
