@@ -7,8 +7,8 @@ import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import org.spongepowered.asm.service.MixinService;
 
-/** Recognizes the legacy sign editor and the newer EditBox-based sign layout. */
-public final class SignCompatibilityPlugin implements IMixinConfigPlugin {
+/** Selects one verified sign or recipe-search layout before applying its hooks. */
+public final class InputCompatibilityPlugin implements IMixinConfigPlugin {
 	@Override public void onLoad(String mixinPackage) {}
 	@Override public String getRefMapperConfig() { return null; }
 	@Override public List<String> getMixins() { return null; }
@@ -18,6 +18,17 @@ public final class SignCompatibilityPlugin implements IMixinConfigPlugin {
 
 	@Override
 	public boolean shouldApplyMixin(String target, String mixin) {
+		if (mixin.endsWith(".RecipeBookComponentMixin") || mixin.endsWith(".ModernRecipeBookComponentMixin")) {
+			try {
+				ClassNode book = MixinService.getService().getBytecodeProvider().getClassNode(target, true);
+				boolean legacy = book.methods.stream().anyMatch(method -> method.name.equals("checkSearchStringUpdate") && method.desc.equals("()V"));
+				boolean modern = book.methods.stream().anyMatch(method -> method.name.equals("checkSearchStringUpdate") && method.desc.equals("(Ljava/lang/String;)V"));
+				if (legacy == modern) throw new IllegalStateException("Unrecognized recipe-search input layout");
+				return mixin.endsWith(".ModernRecipeBookComponentMixin") ? modern : legacy;
+			} catch (ClassNotFoundException | java.io.IOException exception) {
+				throw new IllegalStateException("Could not verify recipe-search input layout", exception);
+			}
+		}
 		if (!mixin.endsWith(".AbstractSignEditScreenMixin")) return true;
 		try {
 			ClassNode screen = MixinService.getService().getBytecodeProvider().getClassNode(target, true);

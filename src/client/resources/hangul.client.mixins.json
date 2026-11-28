@@ -1,7 +1,7 @@
 {
 	"required": true,
 	"package": "kr.playcity.hangul.mixin",
-	"plugin": "kr.playcity.hangul.SignCompatibilityPlugin",
+	"plugin": "kr.playcity.hangul.InputCompatibilityPlugin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"AbstractSignEditScreenMixin",
@@ -16,6 +16,7 @@
 		"MinecraftScreenMixin",
 		"MultiLineEditBoxMixin",
 		"MultilineTextFieldAccessor",
+		"ModernRecipeBookComponentMixin",
 		"RecipeBookComponentMixin",
 		"SearchTreeMixin",
 		"TextInputManagerMixin"

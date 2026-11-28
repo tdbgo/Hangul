@@ -41,6 +41,19 @@ class VerificationMatrixTest(unittest.TestCase):
         self.assertNotIn("26.3-pre-1", selected)
         self.assertNotIn("26.3-snapshot-1", selected)
 
+    def test_ongoing_prereleases_reach_windows_and_minimum_loader(self):
+        self.games.extend(["26.4-pre-1", "26.4-pre-2"])
+        result = matrix.build_matrix(self.metadata, self.properties, self.platforms)
+        for game in ("26.4-pre-1", "26.4-pre-2"):
+            for loader, os_name in (("0.19.5", "windows-2025"), ("0.19.3", "ubuntu-24.04")):
+                self.assertTrue(any(item["minecraft"] == game and item["loader"] == loader and item["os"] == os_name
+                                    for item in result["fabric"]["include"]))
+
+    def test_stable_release_reduces_older_prerelease_representatives(self):
+        selected = matrix.representatives(self.games + ["26.4-pre-1", "26.4-pre-2", "26.4"])
+        self.assertNotIn("26.4-pre-1", selected)
+        self.assertIn("26.4-pre-2", selected)
+
     def test_duplicate_game_rejected(self):
         self.games.append("26.3")
         with self.assertRaisesRegex(ValueError, "unique"):

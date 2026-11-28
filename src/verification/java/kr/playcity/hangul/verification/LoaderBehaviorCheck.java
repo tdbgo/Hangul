@@ -31,6 +31,7 @@ public final class LoaderBehaviorCheck {
 			String prefix = config.get("package").getAsString().replace('.', '/') + "/";
 			var targets = new HashSet<String>();
 			int hooks = 0;
+			int recipeAdapters = 0;
 			for (var entry : config.getAsJsonArray("client")) {
 				var node = new ClassNode();
 				try (var input = mod.getInputStream(mod.getJarEntry(prefix + entry.getAsString() + ".class"))) {
@@ -50,6 +51,15 @@ public final class LoaderBehaviorCheck {
 						continue;
 					}
 					var methods = transformed.getDeclaredMethods();
+					if (entry.getAsString().equals("RecipeBookComponentMixin") || entry.getAsString().equals("ModernRecipeBookComponentMixin")) {
+						boolean modern = java.util.Arrays.stream(methods).anyMatch(method -> method.getName().equals("checkSearchStringUpdate")
+							&& Type.getMethodDescriptor(method).equals("(Ljava/lang/String;)V"));
+						boolean legacy = java.util.Arrays.stream(methods).anyMatch(method -> method.getName().equals("checkSearchStringUpdate")
+							&& Type.getMethodDescriptor(method).equals("()V"));
+						if (legacy == modern) throw new AssertionError("Unverified recipe-search input layout");
+						if (entry.getAsString().equals("ModernRecipeBookComponentMixin") ? !modern : !legacy) continue;
+						recipeAdapters++;
+					}
 					var appliedGroups = new java.util.HashMap<String, Integer>();
 					transformed.getDeclaredFields();
 					targets.add(target);
@@ -94,13 +104,14 @@ public final class LoaderBehaviorCheck {
 					}
 				}
 			}
-			if (targets.isEmpty() || hooks == 0) {
+			if (targets.isEmpty() || hooks == 0 || recipeAdapters != 1) {
 				throw new AssertionError("No Mixin targets checked");
 			}
 			System.out.println("MIXIN_APPLICATION_OK targets=" + targets.size() + " hooks=" + hooks);
 			InputBackendCheck.run();
 			ImeWidthBehaviorCheck.run();
 			WidgetBehaviorCheck.run();
+			RecipeSearchBehaviorCheck.run();
 			CommandBehaviorCheck.run();
 			if (Boolean.getBoolean("hangul.verification.rei")) OptionalWidgetBehaviorCheck.run();
 			if (mod.getJarEntry("META-INF/mods.toml") != null) {

@@ -15,13 +15,15 @@ def version_key(value):
 
 
 def representatives(games):
-    """Keep base releases, the last pre-release, and snapshots without a stable release."""
+    """Keep base releases, ongoing previews, and the last pre-release of stable lines."""
     stable = {game for game in games if re.fullmatch(r"\d+\.\d+", game)}
     prereleases = defaultdict(list)
     result = set(stable)
     for game in games:
         if "-pre-" in game:
             prereleases[game.split("-pre-")[0]].append(game)
+            if game.split("-pre-")[0] not in stable:
+                result.add(game)
         elif "-snapshot-" in game and game.split("-snapshot-")[0] not in stable:
             result.add(game)
     for targets in prereleases.values():

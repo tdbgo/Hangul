@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
 	[string[]]$MinecraftVersions = @(),
-	[string]$LoaderVersion = '0.19.5'
+	[string]$LoaderVersion = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -10,6 +10,12 @@ $projectJdk = Get-ChildItem -LiteralPath "$PSScriptRoot\.toolchains\jdk25" -Dire
 
 if ($null -ne $projectJdk) {
 	$env:JAVA_HOME = $projectJdk.FullName
+}
+
+if ([string]::IsNullOrWhiteSpace($LoaderVersion)) {
+	$loaderSetting = @(Select-String -LiteralPath "$PSScriptRoot\gradle.properties" -Pattern '^loader_version=(.+)$')
+	if ($loaderSetting.Count -ne 1) { throw 'Expected one declared Fabric Loader version.' }
+	$LoaderVersion = $loaderSetting[0].Matches[0].Groups[1].Value.Trim()
 }
 
 if ($MinecraftVersions.Count -eq 0) {

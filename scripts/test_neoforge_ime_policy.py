@@ -29,6 +29,12 @@ class NeoForgeImePolicyTest(unittest.TestCase):
         self.assertEqual(result["policy"], "no-application-candidate-hint-found")
         self.assertFalse(result["native_candidate_display_verified"])
 
+    def test_composition_only_hint_does_not_take_candidate_ui(self):
+        result = policy.inspect_sources(self.archive('SDLHints.SDL_SetHint(SDLHints.SDL_HINT_IME_IMPLEMENTED_UI, "composition");'))
+        self.assertEqual(result["policy"], "no-application-candidate-hint-found")
+        self.assertEqual(result["hints"][0]["elements"], ["composition"])
+        self.assertFalse(result["native_candidate_display_verified"])
+
     def test_exact_fml_dependency_is_required(self):
         dependency = "<dependency><groupId>net.neoforged.fancymodloader</groupId><artifactId>earlydisplay</artifactId><version>12.0.12</version></dependency>"
         def pom(contents):

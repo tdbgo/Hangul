@@ -109,6 +109,12 @@ public final class BinaryCompatibilityCheck {
 		if (target != null && !external) {
 			check(gameTarget != null, "Mixin target " + target);
 		}
+		if (gameTarget != null && (mod.name.endsWith("/RecipeBookComponentMixin") || mod.name.endsWith("/ModernRecipeBookComponentMixin"))) {
+			boolean legacy = gameTarget.methods.stream().anyMatch(method -> method.name.equals("checkSearchStringUpdate") && method.desc.equals("()V"));
+			boolean modern = gameTarget.methods.stream().anyMatch(method -> method.name.equals("checkSearchStringUpdate") && method.desc.equals("(Ljava/lang/String;)V"));
+			check(legacy != modern, "Exactly one recipe-search input layout must exist");
+			if (mod.name.endsWith("/ModernRecipeBookComponentMixin") ? !modern : !legacy) return;
+		}
 		if (mod.name.endsWith("/AbstractSignEditScreenMixin") && gameTarget != null
 			&& gameTarget.fields.stream().noneMatch(field -> field.name.equals("signField"))) {
 			var line = node(target + "$SignLineEditBox");
