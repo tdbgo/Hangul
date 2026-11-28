@@ -18,21 +18,19 @@
 
 ```powershell
 $candidateJars = @(
-    'build/libs/hangul-1.3.0-beta.12-fabric.jar',
-    'platforms/neoforge/build/libs/hangul-1.3.0-beta.12-neoforge.jar',
-    'platforms/forge/build/libs/hangul-1.3.0-beta.12-forge.jar'
+    'build/libs/hangul-1.3.0-beta.13-fabric.jar'
 )
 python scripts/verify-artifacts.py @candidateJars
-python scripts/stage-release.py @candidateJars --previous-dir .toolchains/release-baseline-beta11 --output-dir build/release/1.3.0-beta.12
+python scripts/stage-release.py @candidateJars --previous-dir .toolchains/release-baseline-beta12 --output-dir build/release/1.3.0-beta.13
 ```
 
-위 예시는 공통 입력 코드가 바뀐 beta.12 후보를 공개 beta.11 파일과 비교합니다. 특정 플랫폼만 코드가 바뀌었다면 버전 설정과 선택 목록도 그 플랫폼만 포함하도록 맞춥니다. 스테이징은 업로드가 아니며, 실사용 검사와 릴리스 문구 검토를 마친 뒤 게시합니다.
+위 예시는 26.4 조합법 책 경로가 바뀐 Fabric·Quilt용 beta.13 후보만 공개 beta.12 파일과 비교합니다. NeoForge·Forge는 beta.12를 유지합니다. 스테이징은 업로드가 아니며, 검사와 릴리스 문구 검토를 마친 뒤 게시합니다. 검사 중에는 후보를 별도로 고정하고 이후 빌드가 만든 파일로 바꾸지 않습니다.
 
 게이트는 전체 내용과 실행 클래스 바이트를 대조합니다. 실행 클래스가 같다면 새 지원 버전·리소스·버전이 달라져도 새 파일을 거부합니다. ZIP 구성과 텍스트 줄바꿈 차이, 미선택 플랫폼, 이전 파일 누락, 중복·누락된 플랫폼과 배포 폴더의 잔여 파일도 배포 사유로 인정하지 않습니다. 기존 파일이 다른 내용이면 덮어쓰지 않습니다.
 
 GitHub에는 게이트가 만든 폴더의 JAR과 체크섬만 올리고, Modrinth에서도 같은 JAR만 업로드합니다. 전체 CI 산출물(`verified-*`)을 일괄 배포하지 않습니다. 기존 Forge·NeoForge 릴리스는 삭제하거나 다시 올리지 않습니다.
 
-CI는 모든 로더의 26.2 기준 빌드·실제 로더 적용·패키지를 검사합니다. `scripts/verification-matrix.py`가 선언 목록에서 전체 Fabric·Quilt, 대표 Windows, 최소 Fabric 및 시험판 Fabric 대상을 생성합니다. 새 스냅샷을 추가하면 대표·최소 로더 검사에도 자동 반영됩니다. NeoForge·Forge는 게임 버전별 작업으로 나눠 동일 후보를 검사하며, 패키지 게이트는 모든 호환성 작업의 성공을 기다립니다. 플랫폼 빌드는 35분, 게임별 플랫폼 검사는 25분, 개별 로더 실행은 3분으로 제한합니다.
+CI는 모든 로더의 26.2 기준 빌드·실제 로더 적용·패키지를 검사합니다. `scripts/verification-matrix.py`가 선언 목록에서 전체 Fabric·Quilt, 대표 Windows, 최소 Fabric 및 시험판 Fabric 대상을 생성합니다. 진행 중인 게임 계열은 모든 스냅샷·프리릴리스를 대표·최소 로더 검사에 포함합니다. 정식판이 나온 계열은 마지막 프리릴리스와 정식판을 유지합니다. NeoForge·Forge는 게임 버전별 작업으로 나눠 동일 후보를 검사하며, 패키지 게이트는 모든 호환성 작업의 성공을 기다립니다. 플랫폼 빌드는 35분, 게임별 플랫폼 검사는 25분, 개별 로더 실행은 3분으로 제한합니다.
 
 `updates.yml`은 수동 실행 또는 주간 일정으로 공식 게임·로더 메타데이터를 조회합니다. 결과는 읽기 전용 보고서이며 저장소·지원 선언·릴리스·Modrinth를 자동 변경하지 않습니다. 개발 소스의 추가 대상과 공개 파일의 지원 누락을 따로 표시합니다. 아직 선언하지 않은 26.x용 NeoForge·Forge가 나오면 검토 대상으로 보고하며, Maven의 목록 순서만으로 최신 버전을 판단하지 않습니다.
 
@@ -44,7 +42,7 @@ CI는 모든 로더의 26.2 기준 빌드·실제 로더 적용·패키지를 �
 
 Forge의 창 없는 검사는 SlimeLauncher가 공식 제공하는 `net.minecraftforge.launcher.skip.assets` 옵션으로 사운드·텍스처 다운로드만 생략합니다. 검사용 클라이언트 인자의 `--assetsDir`에는 검사 전용 빈 폴더를 지정해 기본 Minecraft 폴더가 없는 새 CI 환경에서도 인자 검증을 통과하게 합니다. 실제 클라이언트 실행 대상과 자산 인덱스는 유지하며, 기존 사용자 assets 폴더나 다운로드된 자산을 전제로 하지 않습니다. 게임 클래스·로더·Mixin과 후보 해시가 일치하는 성공 기록은 그대로 검사하며, 실행 제한도 유지합니다. 실제 창을 여는 클라이언트 검사에는 이 옵션을 적용하지 않습니다.
 
-CI의 Gradle 실행은 의존성 연결·해석 실패에만 같은 명령을 최대 두 번 재시도합니다. Mixin 오류, 바이너리 오류, 컴파일 실패, 게임 검사 시간 초과와 성공 기록 누락은 즉시 실패합니다. 재시도 뒤에도 실패하면 원래 종료 코드를 유지합니다.
+CI의 Gradle 실행은 의존성 연결·해석 실패에만 같은 명령을 최대 두 번 재시도합니다. Mixin 오류, 바이너리 오류, 컴파일 실패, 게임 검사 시간 초과와 성공 기록 누락은 즉시 실패합니다. 재시도 뒤에도 실패하면 원래 종료 코드를 유지합니다. Windows에서도 출력은 UTF-8로 기록해 한글·대체 문자·비 BMP 문자가 로깅 실행기를 중단시키지 않도록 합니다.
 
 `nativeSmokeJar`는 제목 화면 진입 후 자동 종료하는 별도 테스트 파일입니다. 체크섬을 고정한 후보와 함께 `prepare-native-client.py`의 별도 인스턴스에서만 사용합니다. OpenGL·Vulkan 설정을 명시하고, 실제 선택된 백엔드·`NATIVE_CLIENT_SMOKE_OK`·정상 종료를 모두 로그로 확인합니다. 설정 파일에는 해당 게임이 저장한 버전 값을 유지해 데이터 변환으로 그래픽 설정이 초기화되지 않게 합니다. 이 파일은 배포 JAR과 소스 아카이브에 넣지 않습니다.
 

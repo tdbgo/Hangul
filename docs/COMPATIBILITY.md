@@ -1,5 +1,21 @@
 # Compatibility policy
 
+## Published beta.13: Snapshot 9–10 and Pre-release 1–2
+
+The Fabric/Quilt candidate adds exactly `26.4-snapshot-9`, `26.4-snapshot-10`, `26.4-pre-1`, and `26.4-pre-2`. Compilation remains on 26.2. Snapshot 9 replaces the no-argument recipe search update with a String responder. The input compatibility plugin inspects the actual method descriptors before loading either the legacy or modern recipe adapter; unknown or ambiguous layouts fail instead of silently skipping a required hook.
+
+The modern path keeps visual composition out of saved widget values and preserves original keyboard case for Korean search. Changed raw input invalidates the search even when the lowercase key is identical. The fixture checks composition, selection, cancellation, single-character commit, choseong, shifted keys, responder arguments and unchanged-query reuse on transformed game methods. It does not represent a native recipe-screen test in a world.
+
+The local Windows matrix passed 104 distinct combinations: 29 stable Fabric, 29 Quilt, 16 minimum-Fabric, 17 exact NeoForge pairs and 13 exact Forge pairs. The same frozen Fabric JAR and baseline-compiled fixture are used across game targets. The four new games transform 13 targets and 42 hooks. Ongoing pre-release lines now retain every pre-release in the Windows and minimum-loader matrix, rather than retaining only their last entry. See [release readiness](RELEASE_READINESS.md) for hashes and the separate CI gate.
+
+Optional-mod profiles use current pinned dependencies. All three REI profiles pass; IMBlocker 7.3.3 still fails with and without Hangul and is not approved for joint installation. In a separate native test, the tester confirmed Hanja candidate display, selection and Esc cancellation with NeoForge 26.3.0.118 / FML 12.0.17 and the default early window enabled. This supersedes the workaround only for that tested environment, not for every IME or older loader.
+
+The new NeoForge and Forge targets were checked using metadata-only probes whose runtime classes match published beta.12. Those probes are not releases. Published beta.12 retains its original exact loader predicates and does not gain new installable targets from this verification. Only Fabric/Quilt is selected for beta.13 staging; no NeoForge or Forge file will be re-uploaded for declaration-only changes.
+
+Isolated Windows startup checks reached the title screen and exited normally on the four new games with Vulkan, on Pre-release 2 with OpenGL, and on the 26.2 baseline with OpenGL. These checks do not inject text or establish native composition and candidate-window behavior.
+
+The [remote CI](https://github.com/tdbgo/Hangul/actions/runs/46115889988) passed all 78 final jobs on `bee28e6`, including the packaging gate. One plugin-download failure passed on a rerun of the same source. Beta.13 was published on 2026-11-28 KST on [GitHub](https://github.com/tdbgo/Hangul/releases/tag/v1.3.0-beta.13) and [Modrinth](https://modrinth.com/mod/hangul/version/sDmbBPqK), using the approved changelog. The downloaded JAR from each service matches the frozen, startup-tested candidate. NeoForge and Forge remain on their existing beta.12 releases.
+
 ## Published beta.12: Snapshot 6–8 and input focus
 
 Beta.12 adds exactly `26.4-snapshot-6`, `26.4-snapshot-7`, and `26.4-snapshot-8` to Fabric/Quilt. Compilation remains on 26.2. Snapshot 7 adds a separate highlighted-but-not-editing state and changes the test event constructor; Snapshot 8 moves command suggestions into `SuggestionBox.Result`. The command adapter requires exactly one old/new invocation, and the input adapter rejects inactive or non-editing fields. The same packaged candidate is tested on each declared runtime.
