@@ -1,5 +1,30 @@
 # 배포 준비 상태
 
+## 2026-12-02: beta.14
+
+[GitHub Prerelease](https://github.com/tdbgo/Hangul/releases/tag/v1.3.0-beta.14)와 Modrinth에 [Fabric·Quilt](https://modrinth.com/mod/hangul/version/zM1ewzRO), [NeoForge](https://modrinth.com/mod/hangul/version/9oUPq5gS), [Forge](https://modrinth.com/mod/hangul/version/EClxBHz0)용 세 파일을 게시했습니다. 두 배포처에서 각각 다시 받은 JAR 세 개가 아래의 검사 후보 SHA-256과 일치합니다. 태그는 실행 코드와 검사를 담은 커밋 `09a5531`을 가리킵니다.
+
+| JAR | SHA-256 |
+| --- | --- |
+| `hangul-1.3.0-beta.14-fabric.jar` | `d0260a0e83c3f4a716431f8ca2634d8f61459b00c1ff95ed531857c25494db0b` |
+| `hangul-1.3.0-beta.14-neoforge.jar` | `1e112e1092669d214e7cfcf08f91a927f7d9fb6d05bda839f644c61ae7908e37` |
+| `hangul-1.3.0-beta.14-forge.jar` | `567d94f0d621a123ad1fe0a5f8a3b3b79ac03ffd1ac33094b99ca8d5c44de235` |
+
+### 자동 검사
+
+- 배포한 JAR로 정확한 108개 조합을 통과했습니다. Fabric 0.20.1과 Quilt 0.31.0-beta.6은 각각 30개 게임, 최소 Fabric 0.19.3은 17개 대표 버전, NeoForge는 18개 정확 조합, Forge는 13개 정확 조합입니다. NeoForge는 26.3.0.119를 포함합니다.
+- 분해형 한글, 결합 악센트, 이모지의 커서 이동·선택·삭제를 실제 변환된 단일행 위젯에서 확인했습니다. 커서가 글자 한가운데에 있을 때 양방향 삭제와 일반 영문 Backspace도 포함했습니다. 26.4 Pre-release 3의 13개 대상·44개 Mixin 훅, 기존 26.2 기준 빌드 및 별도 패키지 검사를 통과했습니다.
+- REI 3개 프로필을 통과했습니다. IMBlocker 7.3.4는 Fabric 26.2·26.3과 NeoForge 26.3에서 Hangul 포함 여부와 관계없이 시작에 실패했습니다. Fabric 26.4 Pre-release 3에서도 IMBlocker 단독과 동시 설치에서 각각 시작 오류를 확인했습니다. [외부 모드 검사](MOD_COMPATIBILITY.md)에 실패 원인을 기록했습니다.
+- Python 검사 72개는 일반 모드와 최적화 모드에서 모두 성공했습니다.
+
+### Windows 확인
+
+26.2는 OpenGL, 26.4 Pre-release 3는 Vulkan과 OpenGL에서 제목 화면 진입과 정상 종료를 확인했습니다. Pre-release 3 OpenGL 첫 실행에는 접근 위반으로 종료된 기록이 있습니다. 같은 인스턴스 조건의 재실행에서 Hangul 포함·제외 양쪽 모두 정상 종료했습니다. 최초 오류의 원인은 확인하지 못했습니다.
+
+테스터는 동일한 Fabric JAR을 넣은 별도 Pre-release 3 클라이언트에서 실사용 검증을 완료했다고 확인했습니다. 개별 순서나 입력 결과를 따로 기록하지 않아 해당 확인을 모든 로더와 환경에 확대하지 않습니다. NeoForge 26.3.0.119의 FML 12.0.17은 26.3.0.118과 같은 SDL 조합 힌트 정책을 사용합니다. 26.3.0.119에서 실제 Windows 한자 후보창을 확인했다는 별도 기록은 없습니다.
+
+원격 CI는 [09a5531의 실행](https://github.com/tdbgo/Hangul/actions/runs/46825162727)에서 추적합니다. 첫 실행 중 두 Linux 작업에서 Gradle 의존성 다운로드가 실패했습니다. 해당 게임 버전에서 최종 파일의 로컬 Fabric·Quilt 검사는 통과했습니다.
+
 ## 2026-11-28: beta.13 — Snapshot 9·10, Pre-release 1·2
 
 Fabric·Quilt용 beta.13 한 파일을 게시했습니다. NeoForge·Forge는 기존 beta.12 파일을 유지하며 다시 올리지 않았습니다.

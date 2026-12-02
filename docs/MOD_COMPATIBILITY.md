@@ -20,7 +20,7 @@ REI가 없으면 어댑터를 적용하지 않습니다. 지원한 위젯 구조
 
 ## IMBlocker
 
-IMBlocker 7.3.4는 Fabric 26.2·26.3과 NeoForge 26.3에서 시작에 실패했습니다. 자체 MinecraftClientMixin이 이동한 Minecraft.setScreen 메서드에 주입을 시도했습니다. 세 프로필 모두 Hangul을 뺀 대조군에서도 같은 오류가 재현됐습니다. 이 버전의 동시 설치는 지원 범위에서 제외합니다. 7.3.2·7.3.3의 이전 실패 기록은 배포 준비 상태 문서에 남아 있습니다.
+IMBlocker 7.3.4는 Fabric 26.2·26.3과 NeoForge 26.3에서 시작에 실패했습니다. 자체 MinecraftClientMixin이 이동한 Minecraft.setScreen 메서드에 주입을 시도했습니다. 세 프로필 모두 Hangul을 뺀 대조군에서도 같은 오류가 재현됐습니다. 이 버전의 동시 설치는 지원 범위에서 제외합니다. Fabric 26.4 Pre-release 3에서도 IMBlocker만 설치하면 같은 화면 전환 훅이 실패하고, Hangul과 함께 설치하면 IMBlocker의 EditBox 가시성 훅에서 시작이 중단됐습니다. 7.3.2·7.3.3의 이전 실패 기록은 배포 준비 상태 문서에 남아 있습니다.
 
 Hangul은 IMBlocker가 있으면 자체 REI 어댑터를 적용하지 않도록 했습니다. 이는 두 어댑터의 중복 처리를 방지하는 정책일 뿐, 외부 모드의 Mixin 오류를 수정하거나 동시 설치를 보장하는 기능은 아닙니다. 외부 JAR을 수정하거나 대상 메서드 검사를 강제로 무시하지 않습니다.
 
