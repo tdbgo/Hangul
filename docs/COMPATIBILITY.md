@@ -1,5 +1,11 @@
 # Compatibility policy
 
+## beta.14
+
+Fabric and Quilt add the exact target Minecraft 26.4 Pre-release 3. The Gradle wrapper moves to 9.8.0 and Loom to 1.19.7 so the verification build can resolve Pre-release 3's Mojang-suffixed libraries. The compilation baseline remains Minecraft 26.2. NeoForge adds the exact pair Minecraft 26.3 / NeoForge 26.3.0.119. Forge retains its existing game and loader targets.
+
+The shared single-line editor moves and deletes by extended grapheme cluster. The transformed-widget checks cover decomposed Korean, accented text, emoji sequences, selection and unchanged ASCII Backspace behavior. The change applies to chat and other vanilla single-line fields. See [release readiness](RELEASE_READINESS.md) for verification and [optional-mod compatibility](MOD_COMPATIBILITY.md) for IMBlocker.
+
 ## Published beta.13: Snapshot 9–10 and Pre-release 1–2
 
 The Fabric/Quilt candidate adds exactly `26.4-snapshot-9`, `26.4-snapshot-10`, `26.4-pre-1`, and `26.4-pre-2`. Compilation remains on 26.2. Snapshot 9 replaces the no-argument recipe search update with a String responder. The input compatibility plugin inspects the actual method descriptors before loading either the legacy or modern recipe adapter; unknown or ambiguous layouts fail instead of silently skipping a required hook.

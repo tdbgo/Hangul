@@ -16,7 +16,8 @@
     {"minecraft": "26.3", "loader": "26.3.0.69-beta"},
     {"minecraft": "26.3", "loader": "26.3.0.95"},
     {"minecraft": "26.3", "loader": "26.3.0.103"},
-    {"minecraft": "26.3", "loader": "26.3.0.118"}
+    {"minecraft": "26.3", "loader": "26.3.0.118"},
+    {"minecraft": "26.3", "loader": "26.3.0.119"}
   ],
   "forge": [
     {"minecraft": "26.1", "loader": "26.1-62.0.9"},

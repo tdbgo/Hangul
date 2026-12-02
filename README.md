@@ -10,19 +10,15 @@ Lightweight native Korean (Hangul) IME input and Korean-aware search for Minecra
 
 [Modrinth에서 다운로드](https://modrinth.com/mod/hangul) · [소스 코드](https://github.com/tdbgo/Hangul) · [문제 신고](https://github.com/tdbgo/Hangul/issues)
 
-Fabric·Quilt의 최신 공개 파일은 `1.3.0-beta.13`이며 Minecraft 26.4 Pre-release 2까지 지원합니다. NeoForge·Forge는 `1.3.0-beta.12`로 26.3까지 지원합니다. Windows 전각 영문 대응 옵션과 REI 입력창의 조합 표시도 제공합니다. 완료된 검사와 실제 입력기 확인 범위는 [검증 기록](docs/RELEASE_READINESS.md)에 정리합니다.
+1.3.0-beta.14는 채팅과 같은 바닐라 단일행 입력창에서 자모가 분리된 한글, 결합 악센트, 이모지를 한 글자 단위로 이동하고 지웁니다. Fabric·Quilt에는 Minecraft 26.4 Pre-release 3 지원을 추가했습니다.
 
-| 로더 | 최신 파일 버전 | 지원 범위 |
+| 로더 | 파일 버전 | 지원 범위 |
 | --- | --- | --- |
-| Fabric·Quilt | 1.3.0-beta.13 | 26.1–26.3 및 명시된 시험판, 26.4 Snapshot 1–10·Pre-release 1–2 |
-| NeoForge | 1.3.0-beta.12 | 26.1, 26.1.1, 26.1.2, 26.2, 26.3 |
-| Forge | 1.3.0-beta.12 | 26.1, 26.1.1, 26.1.2, 26.2, 26.3 |
+| Fabric·Quilt | 1.3.0-beta.14 | 26.1–26.3 및 명시된 시험판, 26.4 Snapshot 1–10·Pre-release 1–3 |
+| NeoForge | 1.3.0-beta.14 | 26.1, 26.1.1, 26.1.2, 26.2, 26.3. 지원 로더에 26.3.0.119 추가 |
+| Forge | 1.3.0-beta.14 | 26.1, 26.1.1, 26.1.2, 26.2, 26.3 |
 
-모든 로더가 같은 릴리스 번호를 가질 필요는 없습니다. 실행 코드가 달라진 파일만 새로 배포합니다. 버전 번호·지원 선언·리소스만 바뀐 파일은 새로 올리지 않으며, 지원 선언은 다음 코드 업데이트에 함께 반영합니다.
-
-### beta.13 업데이트
-
-Fabric·Quilt에 26.4 Snapshot 9·10과 Pre-release 1·2 지원을 추가했습니다. 조합법 책 검색의 한글 조합 처리·키보드 입력 호환성을 수정했습니다. NeoForge·Forge 파일은 기존 버전을 유지합니다. NeoForge의 로더별 한자 후보창 확인 결과와 이전 로더의 우회 설정은 [호환성 문서](docs/MOD_COMPATIBILITY.md#windows-neoforge-한자-후보창)에 정리했습니다.
+로더별 설치 가능 버전과 IMBlocker 동시 설치 결과는 [호환성 문서](docs/COMPATIBILITY.md)와 [외부 입력창 호환성](docs/MOD_COMPATIBILITY.md)을 참고해 주세요.
 
 ## 기본 사용법
 

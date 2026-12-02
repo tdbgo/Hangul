@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0-beta.14
+
+- 채팅을 비롯한 바닐라 단일행 입력창에서 분해형 한글, 결합 악센트, 이모지를 한 글자 단위로 이동·삭제합니다.
+- Fabric·Quilt에 Minecraft 26.4 Pre-release 3 지원을 추가했습니다.
+- NeoForge에 26.3.0.119 지원을 추가했습니다. Forge에도 같은 입력 개선을 적용했습니다.
+
 ## 1.3.0-beta.12 (2026-11-17)
 
 - Minecraft 26.4 Snapshot 6~8 지원 추가(Fabric·Quilt)

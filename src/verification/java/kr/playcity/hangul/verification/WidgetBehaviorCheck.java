@@ -23,6 +23,7 @@ final class WidgetBehaviorCheck {
 		CountingFont font = new CountingFont();
 		checkSearchTree();
 		checkSingleLine(font);
+		checkGraphemeEditing(font);
 		checkInputLifecycle(font);
 		checkInputEligibility(font);
 		checkMultiline(font);
@@ -58,6 +59,37 @@ final class WidgetBehaviorCheck {
 		check(box.getValue().equals("abcd") && box.getCursorPosition() == cursor
 			&& field(box, "highlightPos").equals(selection), "single-line restoration after render exception");
 		box.preeditUpdated(null);
+	}
+
+	private static void checkGraphemeEditing(final CountingFont font) {
+		EditBox box = new EditBox(font, 120, 20, Component.empty());
+		for (String grapheme : List.of("\u1112\u1161\u11ab", "e\u0301", "\uD83D\uDC69\u200D\uD83D\uDCBB")) {
+			int after = 1 + grapheme.length();
+			String value = "A" + grapheme + "Z";
+			box.setValue(value);
+			box.moveCursorTo(after, false);
+			box.moveCursor(-1, false);
+			check(box.getCursorPosition() == 1, "move left across one grapheme");
+			box.moveCursor(1, true);
+			check(box.getCursorPosition() == after && box.getHighlighted().equals(grapheme), "select one grapheme");
+			box.deleteChars(-1);
+			check(box.getValue().equals("AZ"), "replace highlighted grapheme");
+			for (int direction : List.of(-1, 1)) {
+				box.setValue(value);
+				box.moveCursorTo(direction < 0 ? after : 1, false);
+				box.deleteChars(direction);
+				check(box.getValue().equals("AZ") && box.getCursorPosition() == 1, "delete one grapheme");
+				box.setValue(value);
+				box.moveCursorTo(2, false);
+				box.deleteChars(direction);
+				check(box.getValue().equals("AZ") && box.getCursorPosition() == 1, "delete grapheme from inside it");
+			}
+		}
+		box.setValue("abc");
+		box.moveCursorTo(2, false);
+		box.deleteChars(-1);
+		check(box.getValue().equals("ac"), "ordinary Backspace still deletes one letter");
+		System.out.println("GRAPHEME_EDITING_OK decomposed Hangul, accents, emoji, selection, and ASCII");
 	}
 
 	private static void checkMultiline(final CountingFont font) throws Exception {

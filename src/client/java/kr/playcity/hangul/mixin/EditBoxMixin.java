@@ -2,6 +2,7 @@ package kr.playcity.hangul.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import kr.playcity.hangul.GraphemeCursor;
 import kr.playcity.hangul.HangulController;
 import kr.playcity.hangul.EditBoxInputCompat;
 import kr.playcity.hangul.InlinePreedit;
@@ -39,8 +40,23 @@ public abstract class EditBoxMixin implements PreeditValueProvider {
 	@Unique private int hangul$preeditStart;
 	@Unique private int hangul$preeditEnd;
 	@Unique private final PreeditCache hangul$visualCache = new PreeditCache();
+	@Unique private final GraphemeCursor hangul$boundaries = new GraphemeCursor();
 	@Unique private int hangul$renderCompositionStart;
 	@Unique private int hangul$renderCompositionEnd;
+
+	@Inject(method = "getCursorPos(I)I", at = @At("HEAD"), cancellable = true)
+	private void hangul$graphemeOffset(final int amount, final CallbackInfoReturnable<Integer> callback) {
+		callback.setReturnValue(hangul$boundaries.offset(value, cursorPos, amount));
+	}
+
+	@Inject(method = "deleteChars(I)V", at = @At("HEAD"))
+	private void hangul$includePartialGrapheme(final int amount, final CallbackInfo callback) {
+		// A mouse click or a commit can leave the caret inside a grapheme.
+		if (amount != 0 && cursorPos == highlightPos && !hangul$boundaries.isBoundary(value, cursorPos)) {
+			cursorPos = hangul$boundaries.offset(value, cursorPos, amount < 0 ? 1 : -1);
+			highlightPos = cursorPos;
+		}
+	}
 
 	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
 	private void hangul$onKeyPress(final KeyEvent event, final CallbackInfoReturnable<Boolean> callback) {
