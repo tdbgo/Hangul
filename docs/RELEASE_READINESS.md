@@ -1,5 +1,20 @@
 # 배포 준비 상태
 
+## 2026-12-14 · beta.15
+
+세 파일을 [GitHub](https://github.com/tdbgo/Hangul/releases/tag/v1.3.0-beta.15)와 Modrinth에 게시했습니다. 두 배포처에서 다시 내려받은 JAR의 SHA-256은 모두 검사 후보와 일치합니다. GitHub 태그는 `deff3d5`를 가리킵니다.
+
+| 파일 | 새 게임 지원 | SHA-256 |
+| --- | --- | --- |
+| [Fabric·Quilt](https://modrinth.com/mod/hangul/version/yPm8ru71) | 26.4 RC1·RC2·정식판, 26.4.1 RC1 | `7c697c5acc3bd799084360b480b391087d82f2f8b9e654c92fa6e1e3f8d8c086` |
+| [NeoForge](https://modrinth.com/mod/hangul/version/JTXeAP2X) | 26.4 / `26.4.0.30-beta` | `07551edb8831bab316b04d308e466dc4890356fb6ac5d97703845d047ae85b94` |
+| [Forge](https://modrinth.com/mod/hangul/version/WnqDQJL5) | 26.4 / `67.0.4` | `c3bfdbd4d45d1ec5ece92b50e2614c658e5dd4c103c83a6be94a9d02d2fd3897` |
+
+- 고정 JAR로 Fabric 0.20.1 34개, Quilt 0.31.0-beta.6 34개, 최소 Fabric 0.19.3 대표 조합 10개, NeoForge 19개, Forge 14개를 통과했습니다. Forge 26.4 재실행은 Mavenizer의 손상된 임시 ZIP에 걸린 최초 실행을 대체했으며, 공식 설치 파일로 만든 프로필에서도 같은 JAR 해시로 Mixin·위젯·팩 형식을 확인했습니다.
+- 26.2 기준 클린 빌드와 패키지 검사, Python 테스트 74개를 일반 모드와 최적화 모드에서 각각 통과했습니다. 배포 파일의 실행 클래스는 beta.14와 바이트 단위로 일치합니다. 정확한 게임 요구 사항을 확장하는 호환성 릴리스로 스테이징했습니다.
+- Windows에서는 26.4의 네 로더와 26.4.1 RC1의 Fabric·Quilt에서 제목 화면과 정상 종료를 확인했습니다. Forge 26.4의 별도 월드에서 블록 드롭, 리소스 재로딩 시 Hangul 리소스 로드, 월드 저장·종료를 확인했고 저장된 월드를 다시 열어 검사 블록을 읽었습니다. Windows IME의 실제 조합·한자 후보창은 이 빌드에서 별도로 수동 검사하지 않았습니다.
+- [GitHub Actions](https://github.com/tdbgo/Hangul/actions/runs/49152244323)의 첫 실행에서 Linux 일부 작업이 Foojay Gradle 플러그인 해석 단계에서 실패했습니다. 해당 게임·로더 조합은 고정 후보로 진행한 로컬 회귀 검사에서 통과했습니다.
+
 ## 2026-12-02: beta.14
 
 [GitHub Prerelease](https://github.com/tdbgo/Hangul/releases/tag/v1.3.0-beta.14)와 Modrinth에 [Fabric·Quilt](https://modrinth.com/mod/hangul/version/zM1ewzRO), [NeoForge](https://modrinth.com/mod/hangul/version/9oUPq5gS), [Forge](https://modrinth.com/mod/hangul/version/EClxBHz0)용 세 파일을 게시했습니다. 두 배포처에서 각각 다시 받은 JAR 세 개가 아래의 검사 후보 SHA-256과 일치합니다. 태그는 실행 코드와 검사를 담은 커밋 `09a5531`을 가리킵니다.
