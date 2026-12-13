@@ -10,13 +10,13 @@ Lightweight native Korean (Hangul) IME input and Korean-aware search for Minecra
 
 [Modrinth에서 다운로드](https://modrinth.com/mod/hangul) · [소스 코드](https://github.com/tdbgo/Hangul) · [문제 신고](https://github.com/tdbgo/Hangul/issues)
 
-1.3.0-beta.14는 채팅과 같은 바닐라 단일행 입력창에서 자모가 분리된 한글, 결합 악센트, 이모지를 한 글자 단위로 이동하고 지웁니다. Fabric·Quilt에는 Minecraft 26.4 Pre-release 3 지원을 추가했습니다.
+1.3.0-beta.15는 네 로더에서 Minecraft 26.4 정식판을 지원합니다. Fabric·Quilt에서는 26.4.1 Release Candidate 1까지 설치할 수 있습니다.
 
 | 로더 | 파일 버전 | 지원 범위 |
 | --- | --- | --- |
-| Fabric·Quilt | 1.3.0-beta.14 | 26.1–26.3 및 명시된 시험판, 26.4 Snapshot 1–10·Pre-release 1–3 |
-| NeoForge | 1.3.0-beta.14 | 26.1, 26.1.1, 26.1.2, 26.2, 26.3. 지원 로더에 26.3.0.119 추가 |
-| Forge | 1.3.0-beta.14 | 26.1, 26.1.1, 26.1.2, 26.2, 26.3 |
+| Fabric·Quilt | 1.3.0-beta.15 | 26.1–26.4 및 명시된 시험판, 26.4.1 Release Candidate 1 |
+| NeoForge | 1.3.0-beta.15 | 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4 (`26.4.0.30-beta`) |
+| Forge | 1.3.0-beta.15 | 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4 (`67.0.4`) |
 
 로더별 설치 가능 버전과 IMBlocker 동시 설치 결과는 [호환성 문서](docs/COMPATIBILITY.md)와 [외부 입력창 호환성](docs/MOD_COMPATIBILITY.md)을 참고해 주세요.
 

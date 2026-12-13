@@ -64,8 +64,8 @@ def verify(path: Path, loader: str) -> tuple[set[str], str]:
             assert "pack.mcmeta" in names, "Forge artifact is missing pack.mcmeta"
             pack = json.loads(archive.read("pack.mcmeta"))["pack"]
             assert pack["description"] == "Hangul resources"
-            # One pack covers both resource and data formats through Minecraft 26.3.
-            assert pack["min_format"] == [84, 0] and pack["max_format"] == [121, 0]
+            # One pack covers both resource and data formats through Minecraft 26.4.
+            assert pack["min_format"] == [84, 0] and pack["max_format"] == [129, 0]
         metadata = archive.read(metadata_paths[loader]).decode("utf-8")
         assert "${" not in metadata, "Unexpanded version"
         if loader == "fabric":

@@ -1,5 +1,11 @@
 # Compatibility policy
 
+## beta.15
+
+The Fabric/Quilt JAR adds `26.4-rc-1`, `26.4-rc-2`, `26.4`, and `26.4.1-rc-1`. NeoForge adds Minecraft `26.4` with loader `26.4.0.30-beta`; Forge adds Minecraft `26.4` with loader `67.0.4`. NeoForge and Forge had no published loader for `26.4.1-rc-1` at release time.
+
+Compilation stays on Minecraft 26.2. The sign verification fixture resolves the legacy helper only when the runtime uses it, so it can also exercise the EditBox-backed signs in Minecraft 26.4. Forge reads the same pack metadata as both client resources and server data; the maximum format is now 129.0, covering 26.4's resource format 104.0 and data format 129.0.
+
 ## beta.14
 
 Fabric and Quilt add the exact target Minecraft 26.4 Pre-release 3. The Gradle wrapper moves to 9.8.0 and Loom to 1.19.7 so the verification build can resolve Pre-release 3's Mojang-suffixed libraries. The compilation baseline remains Minecraft 26.2. NeoForge adds the exact pair Minecraft 26.3 / NeoForge 26.3.0.119. Forge retains its existing game and loader targets.

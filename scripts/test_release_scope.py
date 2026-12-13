@@ -25,7 +25,9 @@ class ReleaseScopeTest(unittest.TestCase):
             if platform == "fabric":
                 archive.writestr("fabric.mod.json", json.dumps({"id": "hangul", "version": version, "depends": {"minecraft": targets}}))
             else:
-                archive.writestr(release.METADATA[platform], f'[[mods]]\nmodId="hangul"\nversion="{version}"\n')
+                game_range = ",".join(f"[{target}]" for target in targets)
+                archive.writestr(release.METADATA[platform], f'[[mods]]\nmodId="hangul"\nversion="{version}"\n'
+                                 f'[[dependencies.hangul]]\nmodId="minecraft"\nversionRange="{game_range}"\n')
             archive.writestr("kr/playcity/hangul/Example.class", code)
         return path
 
@@ -40,6 +42,23 @@ class ReleaseScopeTest(unittest.TestCase):
         new = self.jar("fabric", "new", ["26.2", "26.4-snapshot-2"])
         with self.assertRaisesRegex(ValueError, "unchanged.*runtime code"):
             release.validate_scope([new], self.previous, self.versions)
+
+    def test_explicit_compatibility_release_requires_new_exact_game_support(self):
+        for platform in release.PLATFORMS:
+            with self.subTest(platform=platform):
+                self.jar(platform, "old", ["26.2"], previous=True)
+                versions = dict(self.versions, fabric_mod_version="old")
+                versions[f"{platform}_mod_version"] = "new"
+                expanded = self.jar(platform, "new", ["26.2", "26.4"])
+                self.assertEqual([expanded], release.validate_scope([expanded], self.previous, versions,
+                                                                   allow_new_game_support=True))
+                for targets in (["26.2"], ["26.4"]):
+                    narrowed = self.jar(platform, "new", targets)
+                    with self.assertRaisesRegex(ValueError, "unchanged.*runtime code"):
+                        release.validate_scope([narrowed], self.previous, versions, allow_new_game_support=True)
+                wildcard = self.jar(platform, "new", ["26.2", "*"])
+                with self.assertRaisesRegex(ValueError, "exact Minecraft requirements"):
+                    release.validate_scope([wildcard], self.previous, versions, allow_new_game_support=True)
 
     def test_unchanged_unselected_platform_rejected(self):
         other = self.jar("forge", "old", [])

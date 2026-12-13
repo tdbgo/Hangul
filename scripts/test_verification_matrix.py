@@ -54,6 +54,15 @@ class VerificationMatrixTest(unittest.TestCase):
         self.assertNotIn("26.4-pre-1", selected)
         self.assertIn("26.4-pre-2", selected)
 
+    def test_latest_release_candidate_and_ongoing_patch_reach_windows_and_minimum_loader(self):
+        self.games.extend(["26.4-rc-1", "26.4-rc-2", "26.4", "26.4.1-rc-1"])
+        jobs = matrix.build_matrix(self.metadata, self.properties, self.platforms)["fabric"]["include"]
+        representatives = {job["minecraft"] for job in jobs if job["tier"] == "minimum"}
+        windows = {job["minecraft"] for job in jobs if job["os"] == "windows-2025" and job["tier"] == "stable"}
+        for selected in (representatives, windows):
+            self.assertTrue({"26.1.2", "26.4-rc-2", "26.4", "26.4.1-rc-1"} <= selected)
+            self.assertNotIn("26.4-rc-1", selected)
+
     def test_duplicate_game_rejected(self):
         self.games.append("26.3")
         with self.assertRaisesRegex(ValueError, "unique"):

@@ -6,7 +6,9 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.List;
-import net.minecraft.client.gui.font.TextFieldHelper;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -36,21 +38,30 @@ final class SignBehaviorCheck {
 		member("messages").set(screen, messages);
 		member("hangul$visualCache").set(screen, Class.forName("kr.playcity.hangul.PreeditCache").getConstructor().newInstance());
 		member("hangul$preeditLine").setInt(screen, -1);
-		TextFieldHelper helper = new TextFieldHelper(
-			() -> messages[currentLine(line, screen)], value -> messages[currentLine(line, screen)] = value,
-			() -> "", value -> {}, value -> value.length() <= 90);
-		member("signField").set(screen, helper);
-		helper.setSelectionRange(1, 3);
+		// Minecraft 26.4 drops TextFieldHelper. Resolve the old helper only on the old layout.
+		Field signField = member("signField");
+		Class<?> helperType = signField.getType();
+		Supplier<String> read = () -> messages[currentLine(line, screen)];
+		Consumer<String> write = value -> messages[currentLine(line, screen)] = value;
+		Supplier<String> clipboard = () -> "";
+		Consumer<String> copy = value -> {};
+		Predicate<String> fits = value -> value.length() <= 90;
+		Object helper = helperType.getConstructor(Supplier.class, Consumer.class, Supplier.class, Consumer.class, Predicate.class)
+			.newInstance(read, write, clipboard, copy, fits);
+		signField.set(screen, helper);
+		helperType.getMethod("setSelectionRange", int.class, int.class).invoke(helper, 1, 3);
+		Method cursor = helperType.getMethod("getCursorPos");
+		Method selection = helperType.getMethod("getSelectionPos");
 		Method preedit = method("hangul$onPreedit", 2);
 		Method render = method("hangul$renderInlinePreedit", 5);
 		update(preedit, screen, "한");
 		Operation<Void> visual = args -> {
 			check(messages[0].equals("a한d"), "inline sign selection");
-			check(helper.getCursorPos() == 2 && helper.getSelectionPos() == 2, "inline sign caret");
+			check(selectionMatches(helper, cursor, selection, 2, 2), "inline sign caret");
 			return null;
 		};
 		render.invoke(screen, null, 0, 0, 0f, visual);
-		check(messages[0].equals("abcd") && helper.getCursorPos() == 1 && helper.getSelectionPos() == 3,
+		check(messages[0].equals("abcd") && selectionMatches(helper, cursor, selection, 1, 3),
 			"sign render restores original body and selection");
 		RuntimeException sentinel = new RuntimeException("intentional sign render interruption");
 		try {
@@ -59,7 +70,7 @@ final class SignBehaviorCheck {
 		} catch (InvocationTargetException failure) {
 			if (failure.getCause() != sentinel) throw failure;
 		}
-		check(messages[0].equals("abcd") && helper.getCursorPos() == 1 && helper.getSelectionPos() == 3,
+		check(messages[0].equals("abcd") && selectionMatches(helper, cursor, selection, 1, 3),
 			"sign exception restores original body and selection");
 		screen.charTyped(new CharacterEvent('漢'));
 		check(messages[0].equals("a漢d") && member("hangul$preedit").get(screen) == null,
@@ -78,6 +89,14 @@ final class SignBehaviorCheck {
 		screen.preeditUpdated(null);
 		check(member("hangul$preedit").get(screen) == null && messages[0].equals("a漢d"), "sign cancellation preserves text");
 		System.out.println("SIGN_BEHAVIOR_OK selection, conversion events, restoration, Up/Down/Enter, and cancellation");
+	}
+
+	private static boolean selectionMatches(Object helper, Method cursor, Method selection, int expectedCursor, int expectedSelection) {
+		try {
+			return (int) cursor.invoke(helper) == expectedCursor && (int) selection.invoke(helper) == expectedSelection;
+		} catch (ReflectiveOperationException failure) {
+			throw new AssertionError(failure);
+		}
 	}
 
 	private static int currentLine(Field line, Object screen) {

@@ -15,17 +15,18 @@ def version_key(value):
 
 
 def representatives(games):
-    """Keep base releases, ongoing previews, and the last pre-release of stable lines."""
-    stable = {game for game in games if re.fullmatch(r"\d+\.\d+", game)}
+    """Keep releases, ongoing previews, and the final pre-release and RC of stable lines."""
+    stable = {game for game in games if re.fullmatch(r"\d+\.\d+(?:\.\d+)?", game)}
     prereleases = defaultdict(list)
     result = set(stable)
     for game in games:
-        if "-pre-" in game:
-            prereleases[game.split("-pre-")[0]].append(game)
-            if game.split("-pre-")[0] not in stable:
+        preview = re.fullmatch(r"(.+)-(pre|rc|snapshot)-\d+", game)
+        if preview:
+            release, kind = preview.groups()
+            if kind != "snapshot":
+                prereleases[release, kind].append(game)
+            if release not in stable:
                 result.add(game)
-        elif "-snapshot-" in game and game.split("-snapshot-")[0] not in stable:
-            result.add(game)
     for targets in prereleases.values():
         result.add(max(targets, key=version_key))
     return [game for game in games if game in result]
@@ -44,7 +45,7 @@ def build_matrix(metadata, properties, platforms):
         fabric += [dict(minecraft=game, loader=minimum_loader, os="ubuntu-24.04", quilt=False, tier="minimum") for game in representative_games]
     preview_loader = properties.get("preview_loader_version")
     if preview_loader and preview_loader not in (stable_loader, minimum_loader):
-        releases = [game for game in games if re.fullmatch(r"\d+\.\d+", game)]
+        releases = [game for game in games if re.fullmatch(r"\d+\.\d+(?:\.\d+)?", game)]
         snapshots = [game for game in representative_games if "-snapshot-" in game]
         preview_games = list(dict.fromkeys(releases[:1] + releases[-1:] + snapshots[-2:]))
         fabric += [dict(minecraft=game, loader=preview_loader, os=os_name, quilt=False, tier="preview")

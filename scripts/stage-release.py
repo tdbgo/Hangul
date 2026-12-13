@@ -1,8 +1,9 @@
-"""Stage only artifacts with runtime code changes; metadata-only releases are rejected."""
+"""Stage changed artifacts and explicitly requested game compatibility releases."""
 import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
 import tomllib
 from zipfile import ZipFile
@@ -63,7 +64,28 @@ def content_fingerprint(path: Path) -> dict[str, str]:
     return result
 
 
-def validate_scope(jars: list[Path], previous_dir: Path, versions: dict[str, str]) -> list[Path]:
+def exact_minecraft_targets(path: Path, platform: str) -> set[str]:
+    with ZipFile(path) as archive:
+        descriptor = archive.read(METADATA[platform]).decode("utf-8")
+    if platform == "fabric":
+        versions = json.loads(descriptor)["depends"]["minecraft"]
+    else:
+        dependencies = tomllib.loads(descriptor)["dependencies"]["hangul"]
+        minecraft = next(item for item in dependencies if item["modId"] == "minecraft")
+        ranges = minecraft["versionRange"].split(",")
+        if not all(re.fullmatch(r"\[[^\[\]]+\]", item) for item in ranges):
+            raise ValueError(f"Expected exact Minecraft requirements: {path.name}")
+        versions = [item[1:-1] for item in ranges]
+    if not isinstance(versions, list) or not versions or not all(
+        isinstance(version, str) and re.fullmatch(r"\d+\.\d+(?:\.\d+)?(?:-[a-z]+[.-]\d+)?", version)
+        for version in versions
+    ):
+        raise ValueError(f"Expected exact Minecraft requirements: {path.name}")
+    return set(versions)
+
+
+def validate_scope(jars: list[Path], previous_dir: Path, versions: dict[str, str], *,
+                   allow_new_game_support: bool = False) -> list[Path]:
     expected = {platform for platform in PLATFORMS if versions[f"{platform}_mod_version"] == versions["mod_version"]}
     if not expected:
         raise ValueError("No platform selected for this release")
@@ -88,7 +110,9 @@ def validate_scope(jars: list[Path], previous_dir: Path, versions: dict[str, str
         if not current_code or not previous_code:
             raise ValueError(f"Missing runtime code in {platform} artifact")
         if current_code == previous_code:
-            raise ValueError(f"Rejecting unchanged {platform} runtime code: metadata, resources or version alone do not justify a new file")
+            if not (allow_new_game_support and exact_minecraft_targets(previous[0], platform)
+                    < exact_minecraft_targets(jar, platform)):
+                raise ValueError(f"Rejecting unchanged {platform} runtime code without an authorized expansion of exact Minecraft versions")
     if seen != expected:
         raise ValueError(f"Missing release platforms: {sorted(expected - seen)}")
     return jars
@@ -99,9 +123,11 @@ def main() -> None:
     parser.add_argument("jars", nargs="+", type=Path)
     parser.add_argument("--previous-dir", required=True, type=Path)
     parser.add_argument("--output-dir", required=True, type=Path)
+    parser.add_argument("--allow-new-game-support", action="store_true",
+                        help="Allow an explicitly requested compatibility release that retains every previous exact game requirement")
     args = parser.parse_args()
     versions = properties(Path(__file__).resolve().parents[1] / "gradle.properties")
-    jars = validate_scope(args.jars, args.previous_dir, versions)
+    jars = validate_scope(args.jars, args.previous_dir, versions, allow_new_game_support=args.allow_new_game_support)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     # A stale artifact must never silently become part of this release bundle.
     expected_names = {jar.name for jar in jars} | {"SHA256SUMS.txt"}
@@ -116,7 +142,7 @@ def main() -> None:
         shutil.copyfile(jar, destination)
         sums.append(f"{digest}  {jar.name}\n")
     (args.output_dir / "SHA256SUMS.txt").write_text("".join(sums), encoding="utf-8", newline="\n")
-    print(f"Staged changed platforms only: {', '.join(identity(jar)[0] for jar in jars)}")
+    print(f"Staged release platforms: {', '.join(identity(jar)[0] for jar in jars)}")
 
 
 if __name__ == "__main__":
